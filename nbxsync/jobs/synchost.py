@@ -4,6 +4,7 @@ from nbxsync.choices.zabbixstatus import ZabbixHostStatus
 from nbxsync.models import ZabbixServerAssignment
 from nbxsync.settings import get_plugin_settings
 from nbxsync.utils import get_assigned_zabbixobjects
+from nbxsync.utils.device_filter import should_sync_device
 from nbxsync.utils.sync import HostGroupSync, HostInterfaceSync, HostSync, ProxyGroupSync, ProxySync, run_zabbix_operation
 from nbxsync.utils.sync.safe_delete import safe_delete
 from nbxsync.utils.sync.safe_sync import safe_sync
@@ -20,9 +21,16 @@ class SyncHostJob:
 
         zabbixserver_assignments = ZabbixServerAssignment.objects.filter(assigned_object_type=object_ct, assigned_object_id=self.instance.pk)
 
+        # Check if device should be synchronized based on filters
+        pluginsettings = get_plugin_settings()
+        if not should_sync_device(self.instance, pluginsettings.device_filter):
+            # If device doesn't match filter criteria, delete it from Zabbix if it exists
+            for assignment in zabbixserver_assignments:
+                self.delete_host(assignment)
+            return
+
         status = self.instance.status
         object_type = self.instance._meta.model_name  # "device" or "virtualmachine"
-        pluginsettings = get_plugin_settings()
         status_mapping = getattr(pluginsettings.statusmapping, object_type, {})
         zabbix_status = status_mapping.get(status)
 

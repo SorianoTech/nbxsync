@@ -4,6 +4,7 @@ from netbox.jobs import JobRunner, system_job
 
 from nbxsync.models import ZabbixServerAssignment
 from nbxsync.settings import get_plugin_settings
+from nbxsync.utils.device_filter import apply_device_filter
 
 
 def GetSyncInterval():
@@ -18,7 +19,10 @@ class SyncObjectsJob(JobRunner):
 
     def run(self, *args, **kwargs):
         synced_objects = []
-        for obj in ZabbixServerAssignment.objects.all():
+        # Apply device filter to the queryset
+        filtered_assignments = apply_device_filter(ZabbixServerAssignment.objects.all())
+        
+        for obj in filtered_assignments:
             if obj.assigned_object in synced_objects:
                 return
             else:

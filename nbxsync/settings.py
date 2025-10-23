@@ -43,6 +43,11 @@ class BackgroundSyncConfig(BaseModel):
     interval: int = Field(default=60)
 
 
+class DeviceFilterConfig(BaseModel):
+    tags: Optional[List[str]] = Field(default=None)
+    status: Optional[List[str]] = Field(default=None)
+
+
 class BackgroundSync(BaseModel):
     objects: BackgroundSyncConfig = Field(default_factory=BackgroundSyncConfig)
     templates: BackgroundSyncConfig = Field(default_factory=BackgroundSyncConfig)
@@ -55,6 +60,7 @@ class PluginSettingsModel(BaseModel):
     statusmapping: StatusMapping = Field(default_factory=StatusMapping)
     snmpconfig: SNMPConfig = Field(default_factory=SNMPConfig)
     backgroundsync: BackgroundSync = Field(default_factory=BackgroundSync)
+    device_filter: Optional[DeviceFilterConfig] = Field(default=None)
     inheritance_chain: List[Tuple[str, ...]] = Field(
         default_factory=lambda: [
             ('role',),

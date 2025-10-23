@@ -16,6 +16,7 @@ nbxSync seamlessly integrates Netbox with Zabbix.
 With nbxSync you can:
 ✅ Create and manage all your devices in NetBox (your single source of truth)
 ✅ Automatically sync devices to Zabbix for monitoring
+✅ Filter devices by tags and status for selective synchronization
 ✅ Save time, reduce errors, and ensure consistent, up-to-date monitoring data
 
 This plugin bridges the gap between network/source-of-truth documentation and infrastructure monitoring – something many teams have been asking for.
