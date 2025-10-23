@@ -33,6 +33,10 @@ The plugin is configuration to do exactly what you want, by means of the plugin 
             'failed': 'deleted',
         },
     },
+    'device_filter': {
+        'tags': ['monitorizado'],
+        'status': ['active'],
+    },
     'snmpconfig': {
         'snmp_community': '{$SNMP_COMMUNITY}',
         'snmp_authpass': '{$SNMP_AUTHPASS}',
@@ -134,3 +138,57 @@ Defines the value to be set to the no_alerting_tag. Defaults to '1'
 
 This sets the value of the duration of the maintenance window that is automatically created when a host has the status 'enabled_in_maintenance'
 Is defined in seconds; defaults to 3600 (1 hour)
+
+### device_filter
+
+The `device_filter` configuration allows you to filter which devices are synchronized from NetBox to Zabbix based on tags and/or status. This is an optional parameter.
+
+#### Configuration Structure
+
+```python
+'device_filter': {
+    'tags': ['monitorizado'],
+    'status': ['active'],
+}
+```
+
+#### Filter Logic
+
+- **No filters configured**: All devices with ZabbixServerAssignment are synchronized (default behavior)
+- **Only tags configured**: Device must have AT LEAST one of the specified tags
+- **Only status configured**: Device must have one of the specified statuses
+- **Both configured**: Device must satisfy BOTH conditions (AND logic)
+
+#### Examples
+
+**Filter by tags only:**
+```python
+'device_filter': {
+    'tags': ['monitorizado', 'production'],
+}
+```
+Devices with either 'monitorizado' OR 'production' tags will be synchronized.
+
+**Filter by status only:**
+```python
+'device_filter': {
+    'status': ['active', 'planned'],
+}
+```
+Only devices with 'active' or 'planned' status will be synchronized.
+
+**Filter by both tags and status:**
+```python
+'device_filter': {
+    'tags': ['monitorizado'],
+    'status': ['active'],
+}
+```
+Only devices that have the 'monitorizado' tag AND are in 'active' status will be synchronized.
+
+#### Important Notes
+
+- If a device no longer matches the filter criteria, it will be automatically removed from Zabbix
+- The filter applies to both automatic background synchronization and manual synchronization
+- Tags refer to NetBox tags assigned to devices/virtual machines
+- Status values should match the exact status names used in NetBox
